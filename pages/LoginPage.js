@@ -1,6 +1,8 @@
-class LoginPage {
+const { BasePage } = require('./BasePage');
+
+class LoginPage extends BasePage {
   constructor(page) {
-    this.page = page;
+    super(page);
     this.loginEmail = page.locator('[data-qa="login-email"]');
     this.loginPassword = page.locator('[data-qa="login-password"]');
     this.loginButton = page.locator('[data-qa="login-button"]');
@@ -8,7 +10,7 @@ class LoginPage {
   }
 
   async open() {
-    await this.page.goto('/login');
+    await this.page.goto('/login', { waitUntil: 'domcontentloaded' });
   }
 
   async login(email, password) {
