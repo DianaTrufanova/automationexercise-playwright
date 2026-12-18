@@ -3,10 +3,16 @@ const { BasePage } = require('./BasePage');
 class LoginPage extends BasePage {
   constructor(page) {
     super(page);
+    // login block
     this.loginEmail = page.locator('[data-qa="login-email"]');
     this.loginPassword = page.locator('[data-qa="login-password"]');
     this.loginButton = page.locator('[data-qa="login-button"]');
     this.errorMessage = page.getByText('Your email or password is incorrect!');
+    // signup block
+    this.signupName = page.locator('[data-qa="signup-name"]');
+    this.signupEmail = page.locator('[data-qa="signup-email"]');
+    this.signupButton = page.locator('[data-qa="signup-button"]');
+    this.signupError = page.getByText('Email Address already exist!');
   }
 
   async open() {
@@ -18,6 +24,12 @@ class LoginPage extends BasePage {
     await this.loginPassword.fill(password);
     await this.loginButton.click();
   }
+
+  async startSignup(name, email) {
+    await this.signupName.fill(name);
+    await this.signupEmail.fill(email);
+    await this.signupButton.click();
+  }
 }
 
-module.exports = { LoginPage };
+module.exports = { LoginPage }; 
