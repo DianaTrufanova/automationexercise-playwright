@@ -15,13 +15,26 @@ const test = base.test.extend({
     await use(new LoginPage(page));
   },
 
-  // creates a user via API before the test and deletes it afterwards
+  // creates a user via API (with retries) and deletes it after the test
   user: async ({ request }, use) => {
     const userData = buildUser();
 
-    const createResponse = await request.post('/api/createAccount', { form: userData });
-    const createBody = JSON.parse(await createResponse.text());
-    base.expect(createBody.responseCode).toBe(201);
+    let body;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const response = await request.post('/api/createAccount', { form: userData });
+      const text = await response.text();
+      try {
+        body = JSON.parse(text);
+        if (body.responseCode === 201) break;
+      } catch {
+        // empty or non-JSON response (e.g. HTML error page)
+      }
+      console.log(
+        `createAccount attempt ${attempt} failed: HTTP ${response.status()}, body: "${text.slice(0, 150)}"`
+      );
+      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+    }
+    base.expect(body?.responseCode, 'user was not created via API').toBe(201);
 
     await use(userData);
 
