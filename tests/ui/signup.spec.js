@@ -7,4 +7,12 @@ test.describe('Signup', () => {
     await loginPage.startSignup('Some Name', user.email);
     await expect(loginPage.signupError).toBeVisible();
   });
+
+  test('registers a new user via UI', async ({ loginPage, signupPage, newUser }) => {
+    await loginPage.open();
+    await loginPage.startSignup(newUser.name, newUser.email);
+    await signupPage.fillAccountInfo(newUser);
+    await signupPage.submit();
+    await expect(signupPage.accountCreatedTitle).toBeVisible();
+  });
 });
