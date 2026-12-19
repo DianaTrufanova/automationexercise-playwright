@@ -1,5 +1,6 @@
 const base = require('@playwright/test');
 const { LoginPage } = require('../pages/LoginPage');
+const { SignupPage } = require('../pages/SignupPage');
 const { buildUser } = require('../utils/userFactory');
 
 const test = base.test.extend({
@@ -13,6 +14,10 @@ const test = base.test.extend({
 
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
+  },
+
+  signupPage: async ({ page }, use) => {
+    await use(new SignupPage(page));
   },
 
   // creates a user via API (with retries) and deletes it after the test
@@ -35,6 +40,17 @@ const test = base.test.extend({
       await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
     }
     base.expect(body?.responseCode, 'user was not created via API').toBe(201);
+
+    await use(userData);
+
+    await request.delete('/api/deleteAccount', {
+      form: { email: userData.email, password: userData.password },
+    });
+  },
+
+  // data for a user that the TEST registers via UI; account is deleted afterwards
+  newUser: async ({ request }, use) => {
+    const userData = buildUser();
 
     await use(userData);
 
