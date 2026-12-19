@@ -1,8 +1,9 @@
 const base = require('@playwright/test');
 const { LoginPage } = require('../pages/LoginPage');
 const { SignupPage } = require('../pages/SignupPage');
-const { buildUser } = require('../utils/userFactory');
 const { ProductsPage } = require('../pages/ProductsPage');
+const { CartPage } = require('../pages/CartPage');
+const { buildUser } = require('../utils/userFactory');
 
 const test = base.test.extend({
   page: async ({ page }, use) => {
@@ -23,6 +24,10 @@ const test = base.test.extend({
    
   productsPage: async ({ page }, use) => {
     await use(new ProductsPage(page));
+  },
+    
+  cartPage: async ({ page }, use) => {
+    await use(new CartPage(page));
   },
 
   // creates a user via API (with retries) and deletes it after the test
