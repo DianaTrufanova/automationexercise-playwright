@@ -43,6 +43,9 @@ class SignupPage extends BasePage {
   async submit() {
     await this.createAccountButton.click();
   }
+  async continueAfterSignup() {
+    await this.continueButton.click();
+  }
 }
 
 module.exports = { SignupPage };
